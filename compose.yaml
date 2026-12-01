@@ -1,0 +1,12 @@
+name: boga
+services:
+  boga:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${BOGA_PORT:-80}:3000"
+    volumes:
+      - boga-data:/data
+
+volumes:
+  boga-data:

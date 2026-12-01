@@ -1,0 +1,28 @@
+{
+  "name": "@boga/game-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Shared game screen pieces: the top bar, turn pill, icon buttons and player chips.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@boga/game-client": "*",
+    "@boga/game-core": "*",
+    "lucide-react": "^0.469.0"
+  },
+  "peerDependencies": {
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vitest": "^1.6.0"
+  }
+}

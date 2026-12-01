@@ -1,0 +1,350 @@
+/* The cozy tabletop look every game shares: walnut and brass around a coloured board.
+   Import after Tailwind: `@import '@boga/game-theme/theme.css';`. */
+
+/* Phones and short screens: the one breakpoint the shared screen pieces use. */
+@custom-variant compact {
+  @media (max-width: 900px), (max-height: 500px) {
+    @slot;
+  }
+}
+
+@theme {
+  --font-sans: 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+
+  /* The slate scale becomes wood, the amber scale becomes brass. */
+  --color-slate-50: #f8f0dc;
+  --color-slate-100: #f1e6cc;
+  --color-slate-200: #e6d8b8;
+  --color-slate-300: #d3c09a;
+  --color-slate-400: #c2ad8a;
+  --color-slate-500: #9c8664;
+  --color-slate-600: #5a4128;
+  --color-slate-700: #46311f;
+  --color-slate-800: #3a2819;
+  --color-slate-900: #2a1c13;
+  --color-slate-950: #1f150e;
+  --color-amber-200: #f0dca4;
+  --color-amber-300: #e3c27a;
+  --color-amber-400: #c8a04b;
+  --color-amber-500: #a8832f;
+}
+
+:root {
+  --entrance-glow: #1a4a66;
+  --radius-sm: 6px;
+  --sea-abyss: #08161f;
+  --sea-deep: #0d222f;
+  --sea: #123a52;
+  --sea-lit: #1a5674;
+  --brass: #c8a04b;
+  --brass-lit: #e3c27a;
+  --brass-dark: #8a6a2c;
+  --paper: #efe3c6;
+  --ink: #2b2118;
+  --frame: #8a5a33;
+  --frame-dark: #603a1f;
+  --panel: #2a1c13;
+  --panel-raised: #3a2819;
+  --panel-hover: #46311f;
+  --panel-line: #5a4128;
+  --panel-well: #1f150e;
+  --text: #f1e6cc;
+  --text-dim: #c2ad8a;
+  --text-faint: #9c8664;
+  /* Walnut: a faint long grain over the base colour. */
+  --wood:
+    repeating-linear-gradient(91deg, rgba(0, 0, 0, 0.07) 0 2px, transparent 2px 11px),
+    repeating-linear-gradient(89deg, rgba(255, 214, 160, 0.035) 0 1px, transparent 1px 17px),
+    #2a1c13;
+}
+
+/* A flat round button: the look of every control in the top bar. */
+@layer components {
+  /* Shared game-screen header layouts. The one flex row remains the desktop contract.
+     Portrait phones use an identity/status row plus a scrolling player row; short
+     landscape screens use one compact row. */
+  .boga-topbar {
+    min-height: 52px;
+  }
+
+  @media (orientation: portrait), (max-width: 700px) {
+    .boga-topbar {
+      display: grid !important;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      grid-template-areas:
+        'identity status primary menu'
+        'players players players players';
+      align-items: center;
+      min-height: 88px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .boga-topbar-identity {
+      grid-area: identity;
+      max-width: 8.5rem;
+    }
+
+    .boga-topbar-status {
+      grid-area: status;
+      min-width: 0;
+      justify-self: start;
+    }
+
+    .boga-topbar-players {
+      grid-area: players;
+      width: 100%;
+      min-height: 34px;
+    }
+
+    .boga-topbar-primary {
+      grid-area: primary;
+    }
+
+    .boga-topbar-menu {
+      grid-area: menu;
+    }
+
+    .boga-topbar-actions {
+      display: none !important;
+    }
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    .boga-topbar {
+      display: grid !important;
+      grid-template-columns: auto auto minmax(72px, 1fr) auto auto;
+      grid-template-areas: 'identity status players primary menu';
+      align-items: center;
+      width: 100%;
+      min-height: 48px;
+      height: 48px;
+      overflow: visible;
+      padding-block: 5px;
+    }
+
+    .boga-topbar-identity {
+      grid-area: identity;
+      max-width: 8rem;
+    }
+
+    .boga-topbar-status {
+      grid-area: status;
+      max-width: 9rem;
+      justify-self: start;
+    }
+
+    .boga-topbar-players {
+      grid-area: players;
+      width: 100%;
+      min-width: 72px;
+    }
+
+    .boga-topbar-primary {
+      grid-area: primary;
+    }
+
+    .boga-topbar-menu {
+      grid-area: menu;
+    }
+
+    .boga-topbar-actions {
+      display: none !important;
+    }
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 46px;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: var(--paper);
+    margin-bottom: 6px;
+  }
+
+  .boga-btn {
+    padding: 11px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--panel-line);
+    font-size: 14px;
+    font-weight: 600;
+    transition:
+      background 0.12s ease,
+      border-color 0.12s ease,
+      transform 0.08s;
+  }
+  .boga-btn:not(:disabled) {
+    cursor: pointer;
+  }
+  .boga-btn:disabled {
+    opacity: 0.4;
+  }
+  .boga-btn-primary {
+    background: var(--brass);
+    border-color: var(--brass-dark);
+    color: #231a10;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 240, 200, 0.55),
+      0 2px 0 var(--brass-dark);
+  }
+  .boga-btn-primary:hover:not(:disabled) {
+    background: var(--brass-lit);
+  }
+  .boga-btn-primary:active:not(:disabled),
+  .boga-btn-secondary:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .boga-btn-secondary {
+    background: var(--panel-raised);
+    color: var(--text);
+  }
+  .boga-btn-secondary:hover:not(:disabled) {
+    background: var(--panel-hover);
+  }
+
+  .pill-btn {
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+    background: var(--panel-raised);
+    border: 1px solid var(--panel-line);
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .pill-btn:not(:disabled) {
+    cursor: pointer;
+  }
+  .pill-btn:hover:not(:disabled) {
+    color: var(--text);
+    background: var(--panel-hover);
+  }
+  .pill-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  /* A walnut panel with a thin brass inlay. */
+  .panel {
+    background: var(--wood);
+    border: 1px solid #5a4128;
+    border-radius: 0.75rem;
+    box-shadow:
+      inset 0 0 0 1px rgba(227, 194, 122, 0.12),
+      inset 0 1px 0 rgba(255, 214, 160, 0.08),
+      0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  /* A brass plate: the main action. */
+  .btn-brass {
+    border-radius: 0.75rem;
+    border: 1px solid var(--brass-dark);
+    background: linear-gradient(180deg, #e3c27a, #c8a04b 55%, #a8832f);
+    color: var(--ink);
+    font-weight: 700;
+    text-shadow: 0 1px 0 rgba(255, 240, 200, 0.5);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      0 3px 0 #6e5220,
+      0 4px 6px rgba(0, 0, 0, 0.4);
+    transition:
+      transform 0.08s,
+      box-shadow 0.08s,
+      filter 0.15s;
+  }
+  .btn-brass:disabled {
+    cursor: not-allowed;
+    filter: grayscale(0.6) brightness(0.7);
+    box-shadow: 0 2px 0 #4a3a1c;
+  }
+  .btn-brass:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+  .btn-brass:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      0 1px 0 #6e5220;
+  }
+
+  /* A raised wooden button for everyday actions. */
+  .btn-wood {
+    border: 1px solid #5a4128;
+    background: linear-gradient(180deg, #4a341f, #3a2819);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 214, 160, 0.12),
+      0 2px 0 #1f150e,
+      0 3px 5px rgba(0, 0, 0, 0.35);
+    transition:
+      transform 0.08s,
+      box-shadow 0.08s,
+      background 0.15s;
+  }
+  .btn-wood {
+    color: var(--paper);
+    font-weight: 700;
+    border-radius: 0.75rem;
+  }
+  .btn-wood:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  .btn-wood:hover:not(:disabled) {
+    background: linear-gradient(180deg, #58402a, #46311f);
+  }
+  .btn-wood:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 #1f150e;
+  }
+
+  /* A paper ticket with a perforated edge. */
+  .ticket-paper {
+    position: relative;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 0 50%, #2a1c13 0 4px, transparent 4.5px) 0 0 / 100% 14px repeat-y,
+      linear-gradient(180deg, #f3e8cb, #e6d6ae);
+    border: 1px solid #b59a64;
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 255, 255, 0.35),
+      0 2px 3px rgba(0, 0, 0, 0.35);
+  }
+  .ticket-paper[data-done='true'] {
+    background:
+      radial-gradient(circle at 0 50%, #2a1c13 0 4px, transparent 4.5px) 0 0 / 100% 14px repeat-y,
+      linear-gradient(180deg, #d7e6b8, #bfd596);
+    border-color: #5d8a3a;
+  }
+}
+
+/* Player chips: the active avatar glows, awards pop in, and a changed score pops. */
+@keyframes boga-turn-glow {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.3),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.25),
+      0 0 0 2px var(--brass-lit),
+      0 0 6px 1px var(--player-color);
+  }
+  50% {
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.3),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.25),
+      0 0 0 2px var(--brass-lit),
+      0 0 16px 5px var(--player-color);
+  }
+}
+@keyframes boga-award-in {
+  from {
+    transform: scale(0.2) rotate(-20deg);
+    opacity: 0;
+  }
+}
+@keyframes boga-pop {
+  from {
+    transform: scale(1.7);
+  }
+}

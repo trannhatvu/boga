@@ -1,0 +1,899 @@
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import '@boga/game-theme/theme.css';
+@source '../../../packages/game-ui/src';
+
+/* Everything below is Catan's own CSS, in the components layer so it wins over Tailwind's reset
+   and Tailwind utilities win over it. */
+@custom-variant landscape-short (@media (max-height: 500px) and (orientation: landscape));
+
+@layer components {
+/*
+ * The board sits in the sea; everything around it is the table it sits on —
+ * dark walnut rails with a brass inlay, and parchment for anything you read
+ * closely (modals). The island stays the brightest thing in the room.
+ */
+
+:root {
+  --sea-abyss: #08161f;
+  --sea-deep: #0d222f;
+  --sea: #123a52;
+  --sea-lit: #1a5674;
+
+  --brick: #b1502e;
+  --lumber: #1f6b3f;
+  --wool: #8fbb4a;
+  --grain: #e0a92b;
+  --ore: #6b7a89;
+  --desert: #d9c398;
+
+  --danger: #c0392b;
+  --good: #46a06b;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+
+  --font-ui: 'Archivo', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+
+  --rail: 244px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* Tailwind's reset raises the line height to 1.5; the layout was tuned for the browser default. */
+html {
+  line-height: normal;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  color: var(--text);
+  background: var(--sea-abyss);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brass-lit);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+/* ---------------------------------------------------------------- entrance */
+
+.wordmark span {
+  color: var(--grain);
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+}
+
+.row > * {
+  flex: 1;
+}
+
+.btn {
+  padding: 11px 16px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 14px;
+  background: var(--panel-raised);
+  border: 1px solid var(--panel-line);
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--panel-hover);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+}
+
+/* Brass: a lit top edge and a darker lip, like a fitting on the box. */
+.btn-primary {
+  background: var(--brass);
+  border-color: var(--brass-dark);
+  color: #231a10;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.55), 0 2px 0 var(--brass-dark);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--brass-lit);
+}
+
+.notice {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: #3a1d19;
+  border: 1px solid #6d3227;
+  color: #f3c3bb;
+  font-size: 13px;
+}
+
+/* ------------------------------------------------------------------- lobby */
+
+/* -------------------------------------------------------------------- game */
+
+.room-code {
+  font-family: var(--font-display);
+  letter-spacing: 0.18em;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.turn-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--turn-color, var(--text-dim));
+}
+
+/* The 2D board's stacked layers. will-change gives each its own compositor
+   layer, so the ever-moving sea and spot markers never repaint the board. */
+.board2d-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.board2d-viewport.is-dragging,
+.board2d-viewport.is-dragging * {
+  cursor: grabbing !important;
+}
+
+.board2d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.board2d > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+  will-change: transform;
+}
+
+.board2d > svg:not([role='img']) {
+  pointer-events: none;
+}
+
+.board2d-spots .spot {
+  pointer-events: auto;
+}
+
+.board3d {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+/* Soft vignette over the canvas: pulls the eye to the island without a post pass. */
+.board3d::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(80% 80% at 50% 48%, transparent 55%, rgba(3, 12, 18, 0.55) 100%);
+}
+
+.sound-control {
+  position: relative;
+  flex: none;
+}
+
+.sound-summary {
+  display: grid;
+  width: 36px;
+  height: 32px;
+  padding: 6px;
+  place-items: center;
+  cursor: pointer;
+  list-style: none;
+}
+
+.sound-summary::-webkit-details-marker {
+  display: none;
+}
+
+.sound-summary svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.sound-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 80;
+  display: grid;
+  width: 220px;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--panel-line);
+  border-radius: 12px;
+  background: var(--panel-raised);
+  box-shadow: 0 12px 30px #0008;
+}
+
+.sound-enable {
+  display: grid;
+  width: 100%;
+  height: 36px;
+  padding: 7px;
+  place-items: center;
+  border: 1px solid var(--panel-line);
+  border-radius: 8px;
+  background: var(--panel-well);
+  color: var(--text);
+}
+
+.music-toggle {
+  width: 36px;
+  height: 32px;
+  padding: 6px;
+}
+
+.sound-enable svg,
+.sound-volume svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.sound-volume {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+.sound-volume input {
+  width: 100%;
+  accent-color: var(--brass);
+}
+
+.music-volume input {
+  min-width: 0;
+}
+
+.sound-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.board3d-reset {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 1;
+}
+
+.log-entry {
+  animation: log-in 1.6s ease-out;
+}
+
+/* The newest line flashes brass once, so you can see what just happened. */
+@keyframes log-in {
+  from {
+    background: rgba(200, 160, 75, 0.28);
+  }
+}
+
+.log-empty {
+  color: var(--text-faint);
+  font-size: 13px;
+}
+
+/* -------------------------------------------------------------------- hand */
+
+/* Held cards, fanned: each tilts a little further out and dips along the arc. */
+.cards .card + .card {
+  margin-left: -18px;
+}
+
+.cards .card:nth-child(1) {
+  --fan: -8deg;
+  --dip: 5px;
+  z-index: 1;
+}
+.cards .card:nth-child(2) {
+  --fan: -4deg;
+  --dip: 1px;
+  z-index: 2;
+}
+.cards .card:nth-child(3) {
+  z-index: 3;
+}
+.cards .card:nth-child(4) {
+  --fan: 4deg;
+  --dip: 1px;
+  z-index: 4;
+}
+.cards .card:nth-child(5) {
+  --fan: 8deg;
+  --dip: 5px;
+  z-index: 5;
+}
+
+.card {
+  position: relative;
+  width: 46px;
+  height: 66px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow:
+    0 3px 0 rgba(16, 9, 2, 0.45),
+    0 7px 12px -5px rgba(0, 0, 0, 0.6);
+  transform: translateY(var(--dip, 0)) rotate(var(--fan, 0));
+  transform-origin: 50% 120%;
+  transition: transform 0.18s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.card-art,
+.flying-card-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.card:not([data-empty='true']):hover {
+  transform: translateY(-10px) rotate(0);
+  z-index: 10;
+}
+
+.card[data-empty='true'] {
+  filter: grayscale(0.55) brightness(0.72);
+  opacity: 0.45;
+}
+
+/* The count sits in the top-left corner, the way a card's value does: the one
+   corner a fanned hand never covers. */
+.card-count {
+  position: absolute;
+  z-index: 1;
+  left: 2px;
+  top: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--panel-well);
+  color: var(--paper);
+  border: 1.5px solid var(--brass);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 11px;
+  line-height: 15px;
+  text-align: center;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+  animation: count-pop 0.35s cubic-bezier(0.34, 1.8, 0.64, 1);
+}
+
+@keyframes count-pop {
+  from {
+    transform: scale(1.7);
+  }
+}
+
+/* ------------------------------------------------------------------- dice */
+
+.die {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: var(--paper);
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  padding: 5px;
+  box-shadow: 0 2px 0 #b5a487;
+}
+
+.pip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+  align-self: center;
+  justify-self: center;
+}
+
+.die[data-rolling='true'] {
+  animation: tumble 0.5s ease;
+}
+
+@keyframes tumble {
+  0% {
+    transform: rotate(0) scale(1);
+  }
+  40% {
+    transform: rotate(-18deg) scale(1.16);
+  }
+  70% {
+    transform: rotate(12deg) scale(0.96);
+  }
+  100% {
+    transform: rotate(0) scale(1);
+  }
+}
+
+/* ------------------------------------------------------------------ modals */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 9, 5, 0.62);
+  animation: scrim-in 0.2s ease-out;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 40;
+  backdrop-filter: blur(3px);
+}
+
+.quit-game-confirmation {
+  z-index: 42;
+}
+
+@keyframes scrim-in {
+  from {
+    background: rgba(14, 9, 5, 0);
+    backdrop-filter: blur(0);
+  }
+}
+
+/*
+ * Anything you read closely is a parchment sheet. Scoping the tokens here
+ * re-inks every control inside a modal without restyling each one.
+ */
+.modal {
+  --text: var(--ink);
+  --text-dim: #6b5840;
+  --text-faint: #75624a;
+  --panel-raised: #dcc9a0;
+  --panel-hover: #d2bd90;
+  --panel-line: #b9a077;
+  --panel-well: #e6d6b2;
+  --sea-abyss: #e6d6b2;
+  color: var(--text);
+  width: min(560px, 100%);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 250, 235, 0.6), transparent 70%),
+    var(--paper);
+  border: 1px solid #b9a077;
+  border-radius: 6px;
+  padding: 24px;
+  box-shadow:
+    0 0 0 6px rgba(42, 28, 19, 0.9),
+    0 0 0 7px var(--brass-dark),
+    0 30px 80px -20px #000;
+  animation: sheet-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(18px) scale(0.96) rotate(-0.6deg);
+    opacity: 0;
+  }
+}
+
+.modal h2 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+.modal .wordmark {
+  color: var(--ink);
+}
+
+/* Cards are dealt face-down and turn over as the list opens. */
+.dev-card {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  min-height: 104px;
+  animation: card-flip 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+
+.dev-card-art {
+  display: block;
+  width: 72px;
+  height: 104px;
+  border-radius: 6px;
+  object-fit: cover;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 252, 240, 0.7),
+    0 3px 8px -3px rgba(42, 28, 19, 0.75);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.dev-card:nth-child(2) {
+  animation-delay: 60ms;
+}
+.dev-card:nth-child(3) {
+  animation-delay: 120ms;
+}
+.dev-card:nth-child(n + 4) {
+  animation-delay: 180ms;
+}
+
+@keyframes card-flip {
+  from {
+    transform: perspective(600px) rotateX(-80deg) translateY(-8px);
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------- board bits */
+
+/*
+ * The 2D board's motion mirrors the 3D one: tiles fall in ring by ring, chits
+ * pop, pieces drop with a dust ring, the robber hops, producing hexes pulse.
+ * SVG groups animate about their own box, hence transform-box everywhere.
+ */
+.hex-tile {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: tile-drop 0.55s cubic-bezier(0.3, 1.35, 0.5, 1) backwards;
+}
+
+@keyframes tile-drop {
+  from {
+    transform: translateY(-70px) scale(1.12);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.token-pop {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: token-pop 0.35s cubic-bezier(0.34, 1.7, 0.64, 1) backwards;
+}
+
+@keyframes token-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+.robbed-shade {
+  fill: #1a1420;
+  opacity: 0.42;
+  mix-blend-mode: multiply;
+  animation: shade-in 0.6s ease-out 0.4s backwards;
+}
+
+@keyframes shade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.hex-glow {
+  fill: #ffc24a;
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: hex-glow 1.8s ease-in-out 0.35s;
+}
+
+@keyframes hex-glow {
+  17%,
+  50%,
+  83% {
+    opacity: 0.55;
+  }
+  0%,
+  33%,
+  67%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.chit-ring {
+  fill: none;
+  stroke: #ffd66e;
+  stroke-width: 3;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: chit-ring 1.8s ease-out 0.35s;
+}
+
+@keyframes chit-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+.swell {
+  animation: swell 9s linear infinite;
+}
+
+@keyframes swell {
+  to {
+    stroke-dashoffset: var(--loop);
+  }
+}
+
+.foam {
+  opacity: 0.14;
+  animation: foam 4.5s ease-in-out infinite;
+}
+
+@keyframes foam {
+  50% {
+    opacity: 0.26;
+  }
+}
+
+.boat {
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  animation: bob 3.2s ease-in-out infinite;
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(2.5px) rotate(3deg);
+  }
+}
+
+.spot {
+  cursor: pointer;
+}
+
+.spot-marker {
+  animation: breathe 2.1s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.15s cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+
+/* Hovering a legal spot lifts its marker, as in 3D. */
+.spot:hover .spot-marker {
+  transform: translateY(-3px) scale(1.35);
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.piece-drop {
+  animation: piece-drop 0.7s linear backwards;
+}
+
+/* A fall and two shrinking bounces, hand-keyed so it reads as weight. */
+@keyframes piece-drop {
+  0% {
+    transform: translateY(-60px);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  10% {
+    opacity: 1;
+  }
+  45% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  65% {
+    transform: translateY(-10px);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  82% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  91% {
+    transform: translateY(-3px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.dust-ring {
+  fill: none;
+  stroke: #e5d6b6;
+  stroke-width: 3;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: dust 0.6s ease-out 0.3s;
+}
+
+@keyframes dust {
+  from {
+    opacity: 0.8;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 118px;
+  transform: translateX(-50%);
+  animation: toast-in 0.25s ease-out;
+  background: var(--danger);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 600;
+  z-index: 60;
+  box-shadow: 0 10px 30px -10px #000;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translate(-50%, 12px);
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------- responsive */
+
+/* Phones: the map gets the screen, everything else shrinks to a thin strip. */
+@media (max-width: 900px), (max-height: 500px) {
+  .card {
+    width: 36px;
+    height: 50px;
+  }
+
+  .dev-card {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    min-height: 82px;
+    gap: 8px;
+  }
+
+  .dev-card-art {
+    width: 56px;
+    height: 82px;
+  }
+
+  .die {
+    width: 28px;
+    height: 28px;
+    padding: 3px;
+  }
+
+  .pip {
+    width: 5px;
+    height: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ----------------------------------------------------------- card flights */
+
+.flights {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.flying-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 40px;
+  height: 56px;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow:
+    0 10px 18px -6px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 80;
+}
+}

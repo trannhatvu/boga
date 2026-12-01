@@ -1,0 +1,9 @@
+{
+  "name": "@boga/game-theme",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The walnut-and-brass table look shared by the games: Tailwind theme tokens and CSS variables.",
+  "exports": {
+    "./theme.css": "./theme.css"
+  }
+}

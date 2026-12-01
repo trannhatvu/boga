@@ -1,0 +1,10 @@
+node_modules
+dist
+data
+*.tsbuildinfo
+apps/home/src/games.generated.json
+.local/
+.env
+.env.*
+*.log
+.reference/

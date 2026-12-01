@@ -1,0 +1,4 @@
+{
+  "extends": "@boga/config/tsconfig.base.json",
+  "include": ["src", "shared", "server", "scripts", "vite.config.ts"]
+}

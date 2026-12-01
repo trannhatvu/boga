@@ -1,0 +1,57 @@
+MIT License
+
+Copyright (c) 2026 Vu Tran
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+THIRD-PARTY NOTICES
+===================
+
+The MIT License above covers the original code in this repository. The parts
+below come from other people's work and stay under their own terms.
+
+This project is not affiliated with or endorsed by the publishers of the board
+and card games it is based on. CATAN is a trademark of CATAN GmbH. LOVE LETTER is a
+trademark of its respective owner. Bang! is a trademark of its respective owner.
+
+
+Catan: audio (apps/catan/public/audio)
+--------------------------------------
+
+The sound effects come from the Kenney Casino Audio, Impact Sounds and
+Interface Sounds packs, and the background music is credited in its own file.
+All of it is released under Creative Commons Zero (CC0 1.0). Each pack keeps
+its license file next to the audio:
+
+- apps/catan/public/audio/kenney/casino/LICENSE.txt
+- apps/catan/public/audio/kenney/impact/LICENSE.txt
+- apps/catan/public/audio/kenney/interface/LICENSE.txt
+- apps/catan/public/audio/music/CREDITS.md
+
+
+Software and fonts
+------------------
+
+Dependencies are installed from npm under their own licenses and are not
+copied into this repository. The main ones:
+
+- React, Vite, Vitest, Express, Socket.IO, lucide-react, Tailwind CSS: MIT.
+- The Archivo, Bitter, Fraunces and Inter fonts (@fontsource packages): SIL Open
+  Font License 1.1.

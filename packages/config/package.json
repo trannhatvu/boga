@@ -1,0 +1,14 @@
+{
+  "name": "@boga/config",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Shared TypeScript and Vite configuration for the games.",
+  "exports": {
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./vite": {
+      "types": "./vite.d.ts",
+      "default": "./vite.js"
+    }
+  }
+}

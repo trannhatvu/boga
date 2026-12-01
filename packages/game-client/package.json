@@ -1,0 +1,24 @@
+{
+  "name": "@boga/game-client",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Browser side of the room protocol: connection hook, seat storage, base-path URLs, lobby polling.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@boga/game-core": "*",
+    "socket.io-client": "^4.7.5"
+  },
+  "peerDependencies": {
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "vitest": "^1.6.0"
+  }
+}

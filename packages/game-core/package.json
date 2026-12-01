@@ -1,0 +1,10 @@
+{
+  "name": "@boga/game-core",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Browser-safe pieces shared by every game: seeded RNG and the room protocol types.",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

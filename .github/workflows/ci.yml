@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Tests (deploy scripts, apps and packages)
+        run: npm test
+
+      - name: Build every app
+        run: npm run build
+
+      - name: Build the homepage and each game as the boga server serves them
+        run: node scripts/deploy-build.mjs --force
+
+      - name: Validate the compose file
+        run: docker compose config -q
